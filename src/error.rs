@@ -1,0 +1,23 @@
+use std::fmt;
+use mephi::MError;
+#[derive(Debug, PartialEq)]
+pub enum Unmask {
+    InvalidTickRate,
+    Mephi(MError),
+}
+
+impl fmt::Display for Unmask {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Unmask::InvalidTickRate => write!(f, "Invalid tick rate"),
+            Unmask::Mephi(mephi_err) => write!(f, "{}", mephi_err),
+        }
+    }
+}
+
+impl From<MError> for Unmask {
+    fn from(err: MError) -> Self {
+        Self::Mephi(err)
+    }
+}
+impl std::error::Error for Unmask {}

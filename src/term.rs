@@ -14,6 +14,8 @@ pub fn term_flush() {
 /// y = 1 |
 /// x = 1H
 pub fn term_mv(x: usize, y: usize) {
+    let x = x + 1;
+    let y = y + 1;
     print!("\x1b[{y};{x}H");
 }
 
