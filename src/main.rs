@@ -1,27 +1,31 @@
+#![allow(unused_imports)]
+#![allow(dead_code)]
+#![allow(unused_variables)]
 use mephi::Event;
-use masked::input::CTRL;
+use masked::input::{KeyMod, CTRL};
 use mephi::Keys::Char;
 use mephi::MouseAct::Press;
 use mephi::MouseBtn::{Left, Right};
 use masked::config::tui_config;
-use masked::term::{term_clear, term_flush, term_mv_home};
-use masked::tui::Styles::Round;
-use masked::tui::tui_rec;
+use masked::term::{term_alt_in, term_alt_out, term_clear, term_flush, term_mv_home, term_reset};
+use masked::tui::BorderStyles::Round;
+use masked::tui::{tui_end, tui_init, tui_rec};
 use std::time::{Instant, Duration};
+use masked::colors::{bg, bg_reset, fg, fg_reset, hex, hsl, rgb};
+use masked::render::{Buffer, Cell};
+use masked::styles::{styles, Styles, styles_reset};
 
 fn main() {
-    tui_config()
-        .alt_screen(true)
-        .cursor(false)
-        .mouse(true)
-        .tick_rate(60)
-        .run(|tui| {
-            tui_rec(30, 15, Round, 0, 0);
-            term_flush();
-
-            if tui.key(CTRL, Char('q')) {
-                panic!("Masked panic recovery test");
-            }
-        })
-        .unwrap();
+    let mut buffer = Buffer::new(300, 100).unwrap();
+    buffer.fill(Cell::new('A', None, None, Styles::NONE));
+    tui_init(|tui| {
+        if tui.key(CTRL, Char('q')) {
+            tui.end();
+            return;
+        }
+        if tui.key(CTRL, Char('r')) {
+            buffer.fill(Cell::new('B', None, None, Styles::NONE));
+        }
+        tui.render(&buffer).unwrap();
+    }).unwrap();
 }

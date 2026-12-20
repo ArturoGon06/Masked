@@ -38,3 +38,7 @@ pub fn term_curs_hide() {
 pub fn term_curs_show() {
     print!("\x1b[?25h")
 }
+
+pub fn term_reset() {
+    print!("\x1b[0m");
+}

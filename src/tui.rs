@@ -5,15 +5,18 @@ use crate::config::{TuiConfig};
 use std::time::{Duration, Instant};
 use std::io::{self, Write};
 use crate::error::Unmask;
+use crate::render::Buffer;
 
 pub struct Terminal {
-    guard: TerminalGuard,
+    _guard: TerminalGuard,
     reader: EventReader,
     event: Option<Event>,
     running: bool,
     config: TuiConfig,
+    previous: Option<Buffer>,
+    last_size: Option<(usize, usize)>,
 }
-pub enum Styles {
+pub enum BorderStyles {
     Normal,
     BNormal,
     Double,
@@ -69,6 +72,19 @@ impl Terminal {
     pub fn event(&self) -> Option<Event> {
         self.event
     }
+    pub fn render(&mut self, current: &Buffer) -> Result<(), Unmask> {
+        let size = self.size()?;
+        let size_change = self.last_size != Some(size);
+        if self.previous.is_none() || size_change {
+            term_clear();
+            current.full_render()?;
+        } else if let Some(previous) = self.previous.as_ref() {
+            current.dif_render(previous)?;
+        }
+        self.previous = Some(current.clone());
+        self.last_size = Some(size);
+        Ok(())
+    }
 }
 
 impl Drop for Terminal {
@@ -86,14 +102,14 @@ impl Drop for Terminal {
 
 
 /// y(vertical) is rows x(horizontal) is cols
-pub fn tui_rec(width: usize, height: usize, symbol: Styles, x: usize, y: usize) {
+pub fn tui_rec(width: usize, height: usize, symbol: BorderStyles, x: usize, y: usize) {
     let right = x + width - 1;
     let bottom = y + height - 1;
     let style = match symbol {
-        Styles::BNormal => { ['━', '┃', '┏', '┓', '┗', '┛',] },
-        Styles::Normal => { ['─', '│', '┌', '┐', '└', '┘'] },
-        Styles::Double => { ['═', '║', '╔', '╗', '╚', '╝'] },
-        Styles::Round => { ['─', '│', '╭', '╮', '╰', '╯'] },
+        BorderStyles::BNormal => { ['━', '┃', '┏', '┓', '┗', '┛',] },
+        BorderStyles::Normal => { ['─', '│', '┌', '┐', '└', '┘'] },
+        BorderStyles::Double => { ['═', '║', '╔', '╗', '╚', '╝'] },
+        BorderStyles::Round => { ['─', '│', '╭', '╮', '╰', '╯'] },
     };
     term_mv_home();
     for i in (x + 1)..right {
@@ -123,7 +139,7 @@ pub fn tui_run<F>(config: TuiConfig, mut app: F) -> Result<(), Unmask> where F: 
     if config.tick_rate == 0 || config.tick_rate > 1000 {
         return Err(Unmask::InvalidTickRate)
     }
-    let guard = TerminalGuard::new()?;
+    let _guard = TerminalGuard::new()?;
     let reader = EventReader::new()?;
     let tick_interval = 1.0 / config.tick_rate as f64;
     if config.alt_screen == true {
@@ -138,7 +154,7 @@ pub fn tui_run<F>(config: TuiConfig, mut app: F) -> Result<(), Unmask> where F: 
         mouse_enable();
     }
     term_flush();
-    let mut terminal = Terminal { guard, reader, event: None, running: true, config };
+    let mut terminal = Terminal { _guard, reader, event: None, running: true, config, previous: None, last_size: None };
     let duration = Duration::from_secs_f64(tick_interval);
     let mut last_tick = Instant::now();
     app(&mut terminal);

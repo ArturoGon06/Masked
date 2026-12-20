@@ -4,6 +4,9 @@ use mephi::MError;
 pub enum Unmask {
     InvalidTickRate,
     Mephi(MError),
+    InvalidHexCode,
+    InvalidHSL,
+    Overflow,
 }
 
 impl fmt::Display for Unmask {
@@ -11,6 +14,9 @@ impl fmt::Display for Unmask {
         match self {
             Unmask::InvalidTickRate => write!(f, "Invalid tick rate"),
             Unmask::Mephi(mephi_err) => write!(f, "{}", mephi_err),
+            Unmask::InvalidHexCode => write!(f, "Invalid hex code"),
+            Unmask::InvalidHSL => write!(f, "Invalid HSL range"),
+            Unmask::Overflow => write!(f, "Overflow"),
         }
     }
 }
