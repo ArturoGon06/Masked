@@ -7,6 +7,7 @@ pub enum Unmask {
     InvalidHexCode,
     InvalidHSL,
     Overflow,
+    Zero,
 }
 
 impl fmt::Display for Unmask {
@@ -17,6 +18,7 @@ impl fmt::Display for Unmask {
             Unmask::InvalidHexCode => write!(f, "Invalid hex code"),
             Unmask::InvalidHSL => write!(f, "Invalid HSL range"),
             Unmask::Overflow => write!(f, "Overflow"),
+            Unmask::Zero => write!(f, "Zero"),
         }
     }
 }
